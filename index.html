@@ -3,173 +3,262 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#fdf1f5">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08060b">
 <meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>أحمد وملك</title>
-<link rel="stylesheet" href="main.css">
-<style>
-  html, body, #root {
-    position: static !important;
-    height: auto !important;
-    overflow: visible !important;
-    overflow-x: clip !important;
-    overscroll-behavior: auto !important;
-  }
-  html, body { background: #f4efec; }
-  .love-stage { padding-bottom: 118px; }
-
-  /* persistent song player: one instance, docked, alive on every stage */
-  #love-dock {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 60;
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-    pointer-events: none;
-  }
-  #love-dock .love-dock-bar {
-    position: relative;
-    pointer-events: auto;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    max-width: 560px;
-    padding: 8px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, .95);
-    border: 1px solid rgba(194, 85, 122, .18);
-    box-shadow: 0 12px 30px rgba(37, 31, 33, .18);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-  }
-  .love-dock-video {
-    position: relative;
-    flex: 0 0 auto;
-    width: 88px;
-    height: 50px;
-    border-radius: 12px;
-    overflow: hidden;
-    background: #12100f;
-  }
-  #love-dock[data-stage="letter"] .love-dock-video { width: 116px; height: 65px; }
-  .love-dock-mount { position: absolute; inset: 0; }
-  .love-dock-mount > div,
-  .love-dock-video iframe {
-    position: absolute !important;
-    inset: 0;
-    width: 100% !important;
-    height: 100% !important;
-    border: 0;
-    display: block;
-  }
-  .love-dock-hit {
-    position: absolute;
-    inset: 0;
-    border: 0;
-    padding: 0;
-    margin: 0;
-    background: transparent;
-    cursor: pointer;
-  }
-  .love-dock-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; }
-  .love-dock-text { flex: 1 1 auto; min-width: 0; }
-  .love-dock-title { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.3; color: #2a2224; }
-  .love-dock-sub {
-    margin: 2px 0 0;
-    font-size: 11.5px;
-    line-height: 1.4;
-    color: #8a6b75;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .love-dock-track { margin-top: 7px; height: 3px; border-radius: 3px; background: rgba(194, 85, 122, .16); overflow: hidden; }
-  .love-dock-track span { display: block; height: 100%; width: 0; border-radius: 3px; background: #c2557a; transition: width .4s linear; }
-  .love-dock-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
-  .love-dock-play, .love-dock-toggle { display: grid; place-items: center; border: 0; cursor: pointer; border-radius: 999px; padding: 0; }
-  .love-dock-play { width: 42px; height: 42px; background: #c2557a; color: #fff; box-shadow: 0 8px 18px rgba(194, 85, 122, .32); }
-  .love-dock-play svg { width: 20px; height: 20px; }
-  .love-dock-toggle { width: 32px; height: 32px; background: rgba(194, 85, 122, .12); color: #c2557a; }
-  .love-dock-toggle svg { width: 16px; height: 16px; }
-
-  #love-dock.is-open { align-items: center; }
-  #love-dock.is-open::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: rgba(24, 14, 19, .68);
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
-    pointer-events: auto;
-  }
-  #love-dock.is-open .love-dock-bar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; z-index: 1; }
-  #love-dock.is-open .love-dock-video,
-  #love-dock.is-open[data-stage="letter"] .love-dock-video {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    border-radius: 14px;
-  }
-  #love-dock.is-open .love-dock-hit { display: none; }
-  #love-dock.is-open .love-dock-sub { white-space: normal; }
-
-  /* the song card on the letter page drives the same player */
-  .love-song-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 2px 0 18px;
-    padding: 12px 14px;
-    border-radius: 18px;
-    background: #fdf1f5;
-    border: 1px solid rgba(194, 85, 122, .18);
-  }
-  .love-song-btn {
-    flex: 0 0 auto;
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    border: 0;
-    border-radius: 999px;
-    background: #c2557a;
-    color: #fff;
-    cursor: pointer;
-    padding: 0;
-    box-shadow: 0 8px 18px rgba(194, 85, 122, .28);
-  }
-  .love-song-btn svg { width: 22px; height: 22px; }
-  .love-song-text { flex: 1 1 auto; min-width: 0; }
-  .love-song-title { margin: 0; font-size: 15px; font-weight: 700; color: #2a2224; }
-  .love-song-sub { margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: #8a5c6c; }
-  .love-song-open {
-    flex: 0 0 auto;
-    border: 0;
-    background: transparent;
-    color: #c2557a;
-    font-size: 13px;
-    font-weight: 700;
-    padding: 8px;
-    cursor: pointer;
-  }
-</style>
-<script>
-  window.instinctFile = {
-    initialRoute: "/",
-    route: function () {},
-    asset: function (path) { return path; },
-    request: function () { return Promise.resolve({ status: "unavailable" }); }
-  };
-</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' fill='%23ff5d8f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="root"></div>
-<script src="main.js"></script>
+
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<main class="app">
+
+  <!-- ============ gate ============ -->
+  <section class="screen gate" id="screen-gate">
+    <div class="gate-card">
+      <div class="monogram">
+        <span>أ</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
+        <span>م</span>
+      </div>
+
+      <p class="eyebrow"><i></i>حاجة صغيرة عملتها ليكي</p>
+      <h1 class="display">أحمد <span class="grad">وملك</span></h1>
+      <p class="lede">الصفحة دي ليكي إنتي وبس. اكتبي الاسم والباسورد اللي بينا، والباب هيفتح لوحده.</p>
+
+      <form class="gate-form" id="gate-form" autocomplete="on" novalidate>
+        <label class="field">
+          <span>الاسم</span>
+          <input id="gate-name" name="username" dir="ltr" type="text" inputmode="text"
+                 autocomplete="username" autocapitalize="none" spellcheck="false"
+                 placeholder="الاسم هنا">
+        </label>
+        <label class="field">
+          <span>الباسورد</span>
+          <input id="gate-pass" name="password" dir="ltr" type="password" inputmode="numeric"
+                 autocomplete="current-password" placeholder="والسر هنا">
+        </label>
+        <p class="msg msg-error" id="gate-error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">افتحي الباب</button>
+      </form>
+
+      <p class="fineprint">الاسم والباسورد دول إحنا اللي مخترعينهم، محدش هيعرفهم غيرنا إحنا الاتنين.</p>
+    </div>
+  </section>
+
+  <!-- ============ app ============ -->
+  <section class="screen has-dock" id="screen-app" hidden>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="topline">
+          <span class="brand">
+            أحمد
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
+            ملك
+          </span>
+          <span class="since">من يوم 24 مارس 2026</span>
+        </div>
+        <nav class="segmented" id="nav" aria-label="صفحات">
+          <button type="button" data-go="letter" class="is-active" aria-current="page">الرسالة</button>
+          <button type="button" data-go="gallery">الصور</button>
+          <button type="button" data-go="comments">الكلام</button>
+          <button type="button" data-go="promises">وعود</button>
+        </nav>
+      </div>
+    </header>
+
+    <div class="wrap">
+
+      <!-- ---------- letter ---------- -->
+      <article class="panel" data-panel="letter">
+        <p class="eyebrow"><i></i>من يوم 24 مارس 2026</p>
+        <h2 class="section">الكلام اللي مش بقوله</h2>
+        <p class="lede">من يوم ما اتقابلنا وأنا حاسس إن الدنيا بقت أحلى. الكلام ده كله ليكي إنتي.</p>
+
+        <div class="names">
+          <span>أحمد سعيد</span>
+          <span class="heart" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
+          </span>
+          <span>ملك سعد</span>
+        </div>
+
+        <div class="stack-lg" style="margin-top:20px">
+
+          <div class="song" id="song-card">
+            <div class="song-art" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
+            </div>
+            <div class="song-text">
+              <b>مكاني الصح <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></b>
+              <small>تامر عاشور · دوس تشوف الفيديو</small>
+            </div>
+            <button class="icon-btn" type="button" id="song-card-play" aria-label="شغّل الأغنية"></button>
+          </div>
+
+          <div class="card">
+            <div class="counter-head">
+              <p>بقالنا مع بعض</p>
+              <span class="counter-live"><i></i>شغال دلوقتي</span>
+            </div>
+            <div class="counter-grid" role="group" aria-label="الوقت اللي بقالنا مع بعض">
+              <div class="cell"><b id="c-days">0</b><small>يوم</small></div>
+              <div class="cell"><b id="c-hours">00</b><small>ساعة</small></div>
+              <div class="cell"><b id="c-mins">00</b><small>دقيقة</small></div>
+              <div class="cell"><b id="c-secs">00</b><small>ثانية</small></div>
+            </div>
+            <p class="counter-foot">من يوم 24 مارس 2026، والعدّاد شغال لوحده كل ثانية.</p>
+          </div>
+
+          <div>
+            <h2 class="section" style="font-size:20px;margin-bottom:10px">من قلبي</h2>
+            <ul class="notes" id="notes"></ul>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="button" data-go="gallery">شوف صورنا</button>
+            <p class="hint">أو اسحب الصفحة بإيدك للجانب.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ---------- gallery ---------- -->
+      <article class="panel" data-panel="gallery" hidden>
+        <p class="eyebrow"><i></i>لحظاتنا</p>
+        <h2 class="section">صورنا</h2>
+        <p class="lede">دي شوية صور من اللي بينا، وكل واحدة ليها حكاية.</p>
+
+        <div class="gallery" id="gallery" style="margin-top:18px"></div>
+
+        <div class="callout" style="border-color:var(--line);background:var(--glass)">
+          <b style="color:var(--rose-2)">ولسه في كتير</b>
+          <p>ولسه في صور كتير جاية. هضيفها هنا واحدة واحدة، كل ما نبقى مع بعض أكثر.</p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-go="comments">شوف كلامنا</button>
+          <button class="btn btn-ghost" type="button" data-go="letter">ارجع للرسالة</button>
+        </div>
+      </article>
+
+      <!-- ---------- comments ---------- -->
+      <article class="panel" data-panel="comments" hidden>
+        <p class="eyebrow"><i></i>بينا إحنا الاتنين</p>
+        <h2 class="section">كلام بينا</h2>
+        <p class="lede">هنا بنسيب لبعض كلام يفضل موجود. اكتب اللي في قلبك، وهيتشال معاك من أي موبايل.</p>
+
+        <div class="card" style="margin-top:18px">
+          <div class="stack">
+            <label class="field">
+              <span>اسمك</span>
+              <input id="note-name" type="text" maxlength="40" placeholder="اكتب اسمك">
+            </label>
+            <label class="field">
+              <span>كلامك</span>
+              <textarea id="note-text" maxlength="500" placeholder="اكتب اللي في قلبك هنا"></textarea>
+            </label>
+            <p class="msg msg-error" id="note-error" role="alert" hidden></p>
+            <p class="msg msg-ok" id="note-done" role="status" hidden></p>
+            <button class="btn btn-primary" type="button" id="note-send">ابعت الكلام</button>
+          </div>
+        </div>
+
+        <div class="board-head">
+          <p id="board-count">الكلام</p>
+          <button class="refresh" type="button" id="board-refresh">حدّث الكلام</button>
+        </div>
+
+        <p class="msg msg-error" id="board-error" role="alert" hidden></p>
+        <p class="empty" id="board-empty" hidden>لسه مفيش كلام مكتوب. اكتب أول كلمة، وهتلاقيها هنا في أي وقت.</p>
+        <ul class="comments" id="board"></ul>
+
+        <div class="callout">
+          <b>الكلام بينا إحنا الاتنين</b>
+          <p>اللي تكتبه بيظهر في الصفحة دي على طول، للاتنين. الصفحة نفسها مش متاحة غير للي معاه اللينك.</p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" type="button" data-go="gallery">ارجع للصور</button>
+        </div>
+      </article>
+
+      <!-- ---------- promises ---------- -->
+      <article class="panel" data-panel="promises" hidden>
+        <p class="eyebrow"><i></i>وعودنا</p>
+        <h2 class="section">وعود</h2>
+        <p class="lede">وعد مني ووعد منك. كل واحد يكتب وعدو بإيده، وبصمته تحت الوعد تفضل معاه.</p>
+
+        <p class="msg msg-error" id="promise-error" role="alert" hidden></p>
+
+        <div class="stack-lg" id="promise-list" style="margin-top:18px"></div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" type="button" id="promise-refresh">حدّث الوعود</button>
+          <p class="hint">اضغط مطوّل على مكان البصمة لحد ما الدايرة تكتمل.</p>
+        </div>
+
+        <div class="callout">
+          <b>الوعود بينا إحنا الاتنين</b>
+          <p>كل واحد يكتب وعدو من موبايله، والاتنين هيشوفوه هنا. تقدر تعدّل وعدك في أي وقت، والبصمة بتتسجل بتاريخها.</p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" type="button" data-go="letter">ارجع للرسالة</button>
+        </div>
+      </article>
+
+    </div>
+
+    <footer class="foot">الصفحة دي بينا إحنا الاتنين، واتعملت مخصوص ليكي.</footer>
+  </section>
+
+</main>
+
+<!-- ============ persistent song dock ============ -->
+<div class="dock" id="dock" hidden>
+  <div class="dock-bar">
+    <div class="dock-thumb">
+      <div class="dock-mount" id="dock-mount"></div>
+      <button class="dock-hit" type="button" id="dock-hit" aria-label="كبّر مشغل الأغنية"></button>
+    </div>
+    <div class="dock-main">
+      <div class="dock-text">
+        <p class="dock-title">مكاني الصح</p>
+        <p class="dock-sub">تامر عاشور</p>
+        <div class="dock-track" aria-hidden="true"><span id="dock-progress"></span></div>
+      </div>
+      <div class="dock-actions">
+        <button class="dock-play" type="button" id="dock-play" aria-label="شغّل الأغنية"></button>
+        <button class="dock-toggle" type="button" id="dock-toggle" aria-label="كبّر المشغل"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ lightbox ============ -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="صورنا">
+  <div class="lb-top">
+    <span class="lb-count" id="lb-count">1 / 9</span>
+    <button class="lb-close" type="button" id="lb-close" aria-label="اقفل الصورة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="lb-body"><img id="lb-img" alt=""></div>
+  <div class="lb-bottom">
+    <button type="button" id="lb-prev">اللي قبلها</button>
+    <button type="button" id="lb-next">اللي بعدها</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>
