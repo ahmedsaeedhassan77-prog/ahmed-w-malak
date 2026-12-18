@@ -94,7 +94,7 @@
   }
 
   /* ================= navigation ================= */
-  var PANELS = ['letter', 'gallery', 'comments', 'promises', 'hearts'];
+  var PANELS = ['letter', 'gallery', 'comments', 'promises', 'hearts', 'gift'];
   var current = 'letter';
   var navButtons = Array.prototype.slice.call(document.querySelectorAll('#nav button'));
 
@@ -737,6 +737,115 @@
     });
   }
 
+  /* ================= gift: a box, a burst, and his voice ================= */
+  var giftBtn = $('gift-btn');
+  var giftReveal = $('gift-reveal');
+  var giftLine = $('gift-line');
+  var giftAgain = $('gift-again');
+  var giftAudio = $('gift-audio');
+  var giftPlayBtn = $('gift-play');
+  var giftBar = $('gift-bar');
+  var giftTime = $('gift-time');
+  var giftPlayer = document.querySelector('.gift-player');
+  var giftLength = 0;
+
+  function clockOf(seconds) {
+    if (!isFinite(seconds) || seconds < 0) seconds = 0;
+    var m = Math.floor(seconds / 60);
+    var s = Math.floor(seconds % 60);
+    return m + ':' + (s < 10 ? '0' + s : String(s));
+  }
+
+  function renderGift() {
+    if (!giftAudio) return;
+    var total = (isFinite(giftAudio.duration) && giftAudio.duration > 0) ? giftAudio.duration : giftLength;
+    var playing = !giftAudio.paused && !giftAudio.ended;
+    giftTime.textContent = clockOf(giftAudio.currentTime) + ' / ' + clockOf(total);
+    var pct = total > 0 ? (giftAudio.currentTime / total) * 100 : 0;
+    giftBar.style.width = Math.max(0, Math.min(100, pct)).toFixed(2) + '%';
+    giftPlayBtn.innerHTML = playing ? ICON.pause : ICON.play;
+    giftPlayBtn.setAttribute('aria-label', playing ? 'وقّف التسجيل' : 'شغّل التسجيل');
+    giftPlayer.classList.toggle('is-playing', playing);
+  }
+
+  function playGift() {
+    var attempt = giftAudio.play();
+    if (attempt && attempt.catch) attempt.catch(function () { renderGift(); });
+  }
+
+  function hushSong() {
+    if (song.playing && song.player) {
+      song.wantPlay = false;
+      try { song.player.pauseVideo(); } catch (error) { /* player not ready */ }
+    }
+  }
+
+  function openGift() {
+    if (!giftAudio) return;
+    var layer = getHeartsLayer();
+    var rect = giftBtn.getBoundingClientRect();
+    var x = rect.left + rect.width / 2;
+    var y = rect.top + rect.height / 2;
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    hushSong();
+
+    /* the sound starts on this same tap, so the phone lets it play */
+    try { giftAudio.currentTime = 0; } catch (error) { /* not ready yet */ }
+    playGift();
+
+    heartWave(layer, x, y, calm ? 16 : 72);
+    if (!calm) window.setTimeout(function () { heartWave(layer, x, y, 36); }, 300);
+
+    window.clearTimeout(heartsClear);
+    heartsClear = window.setTimeout(function () { layer.innerHTML = ''; }, 5600);
+
+    giftBtn.classList.add('is-open');
+    giftBtn.setAttribute('aria-expanded', 'true');
+
+    window.setTimeout(function () {
+      giftReveal.hidden = false;
+      void giftReveal.offsetWidth;
+      giftReveal.classList.add('is-in');
+      renderGift();
+    }, calm ? 150 : 900);
+    window.setTimeout(function () { giftLine.classList.add('is-in'); }, calm ? 300 : 1300);
+    window.setTimeout(function () { giftAgain.hidden = false; }, calm ? 450 : 1900);
+  }
+
+  if (giftAudio) {
+    ['loadedmetadata', 'durationchange', 'canplay'].forEach(function (name) {
+      giftAudio.addEventListener(name, function () {
+        if (isFinite(giftAudio.duration) && giftAudio.duration > 0) giftLength = giftAudio.duration;
+        renderGift();
+      });
+    });
+    ['play', 'pause', 'ended', 'timeupdate', 'seeked', 'emptied'].forEach(function (name) {
+      giftAudio.addEventListener(name, renderGift);
+    });
+    giftAudio.addEventListener('play', hushSong);
+
+    giftBtn.addEventListener('click', openGift);
+
+    giftPlayBtn.addEventListener('click', function () {
+      if (giftAudio.paused || giftAudio.ended) playGift();
+      else giftAudio.pause();
+    });
+
+    giftAgain.addEventListener('click', function () {
+      giftAudio.pause();
+      giftReveal.classList.remove('is-in');
+      giftLine.classList.remove('is-in');
+      giftReveal.hidden = true;
+      giftAgain.hidden = true;
+      giftBtn.classList.remove('is-open');
+      void giftBtn.offsetWidth;
+      openGift();
+    });
+
+    renderGift();
+  }
+
   /* ================= song: one player, lives outside the panels ================= */
   var song = { player: null, ready: false, playing: false, open: false, wantPlay: false, failed: false };
   var dock = $('dock');
@@ -773,6 +882,7 @@
         song.player.pauseVideo();
       } else {
         song.wantPlay = true;
+        if (giftAudio && !giftAudio.paused) giftAudio.pause();
         song.player.playVideo();
       }
     } catch (error) { /* player not ready yet */ }

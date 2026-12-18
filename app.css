@@ -293,11 +293,11 @@ h2.section {
   flex: 1 1 0;
   border: 0;
   border-radius: 999px;
-  padding: 9px 6px;
+  padding: 9px 4px;
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: color .2s, background .24s, box-shadow .24s;
@@ -1030,7 +1030,159 @@ h2.section {
   100% { opacity: 0; transform: translate3d(calc(var(--x, 50%) + var(--dx, 0px)), calc(var(--y, 50%) + var(--dy, -60vh)), 0) scale(1) rotate(var(--rot, 0deg)); }
 }
 
+/* ---------- gift: a box, a burst, and his voice ---------- */
+.gift-stage {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  margin: 20px 0 6px;
+  padding: 14px 0 8px;
+  text-align: center;
+}
+
+.gift-btn {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.gift-btn[hidden] { display: none; }
+
+.gift-box {
+  position: relative;
+  display: block;
+  width: 158px;
+  height: 158px;
+  border-radius: 38px;
+  border: 1px solid rgba(255, 143, 177, .30);
+  background: radial-gradient(120% 120% at 30% 8%, rgba(255, 143, 177, .24), rgba(255, 255, 255, .03) 64%);
+  box-shadow: 0 28px 60px -30px rgba(255, 77, 109, .95), inset 0 1px 0 rgba(255, 255, 255, .16);
+  transition: transform .2s ease, box-shadow .3s ease, width .5s cubic-bezier(.2, .8, .25, 1), height .5s cubic-bezier(.2, .8, .25, 1), border-radius .5s ease;
+}
+.gift-box::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 46px;
+  border: 1px solid rgba(255, 143, 177, .42);
+  animation: nyPulse 2.6s ease-out infinite;
+  pointer-events: none;
+}
+.gift-box svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gift-btn:active .gift-box { transform: scale(.955); }
+.gift-btn.is-open .gift-box::after { animation: none; opacity: 0; }
+
+.gift-lid { transform-origin: 60px 62px; transition: transform .72s cubic-bezier(.2, .8, .25, 1.25); }
+.gift-btn.is-open .gift-lid { transform: translateY(-18px) rotate(-10deg); }
+
+.gift-hint {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  color: var(--muted);
+  transition: opacity .35s ease;
+}
+.gift-btn.is-open .gift-box {
+  width: 104px;
+  height: 104px;
+  border-radius: 28px;
+  cursor: default;
+}
+.gift-btn.is-open .gift-hint { opacity: 0; }
+
+.gift-reveal {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: 100%;
+}
+.gift-reveal[hidden] { display: none; }
+
+.gift-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .03));
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .06);
+  opacity: 0;
+  transform: translateY(14px) scale(.98);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.2, .8, .25, 1);
+}
+.gift-reveal.is-in .gift-player { opacity: 1; transform: none; }
+
+.gift-play {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--rose-2), var(--rose));
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -12px rgba(255, 77, 109, .95);
+  transition: transform .16s;
+}
+.gift-play:active { transform: scale(.94); }
+.gift-play svg { width: 18px; height: 18px; }
+
+.gift-mid { flex: 1 1 auto; min-width: 0; text-align: start; }
+.gift-title {
+  display: flex;
+  align-items: center;
+  margin: 0 0 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.gift-title .eq { margin-inline-start: 6px; }
+
+.gift-track {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  overflow: hidden;
+}
+.gift-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--rose), var(--violet));
+  transition: width .16s linear;
+}
+
+.gift-time {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  direction: ltr;
+}
+
+.gift-line {
+  max-width: 24ch;
+  font-size: clamp(19px, 5.6vw, 24px);
+  line-height: 1.7;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ny-btn::before { animation: none; }
   .heart-bit { animation-duration: 1.6s; }
+  .gift-box::after { animation: none; }
+  .gift-lid { transition-duration: .2s; }
 }
