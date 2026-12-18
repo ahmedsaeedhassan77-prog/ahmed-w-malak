@@ -94,7 +94,7 @@
   }
 
   /* ================= navigation ================= */
-  var PANELS = ['letter', 'gallery', 'comments', 'promises'];
+  var PANELS = ['letter', 'gallery', 'comments', 'promises', 'hearts'];
   var current = 'letter';
   var navButtons = Array.prototype.slice.call(document.querySelectorAll('#nav button'));
 
@@ -652,6 +652,88 @@
   }
 
   $('promise-refresh').addEventListener('click', function () { loadPromises(); });
+
+  /* ================= hearts: one tap, a sky of hearts, then the line ================= */
+  var heartsBtn = $('hearts-btn');
+  var heartsReveal = $('hearts-reveal');
+  var heartsLine = $('hearts-line');
+  var heartsLine2 = $('hearts-line-2');
+  var heartsAgain = $('hearts-again');
+  var heartsLayer = null;
+  var heartsClear = null;
+  var HEART_COLORS = ['#ff5d8f', '#ff8fb1', '#ff4d6d', '#a86cf0', '#ffc27a', '#ffffff'];
+
+  function getHeartsLayer() {
+    if (!heartsLayer) {
+      heartsLayer = document.createElement('div');
+      heartsLayer.className = 'hearts-layer';
+      heartsLayer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(heartsLayer);
+    }
+    return heartsLayer;
+  }
+
+  function heartWave(layer, originX, originY, count) {
+    var frag = document.createDocumentFragment();
+    var vw = window.innerWidth || 390;
+    var vh = window.innerHeight || 700;
+    for (var i = 0; i < count; i++) {
+      var bit = document.createElement('span');
+      var size = 10 + Math.random() * 26;
+      bit.className = 'heart-bit';
+      bit.style.setProperty('--x', Math.round(originX) + 'px');
+      bit.style.setProperty('--y', Math.round(originY) + 'px');
+      bit.style.setProperty('--dx', Math.round((Math.random() - 0.5) * vw * 1.05) + 'px');
+      bit.style.setProperty('--dy', Math.round(-(0.22 + Math.random() * 0.72) * vh) + 'px');
+      bit.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 260) + 'deg');
+      bit.style.setProperty('--s', size.toFixed(1) + 'px');
+      bit.style.setProperty('--dur', (2 + Math.random() * 1.8).toFixed(2) + 's');
+      bit.style.setProperty('--delay', (Math.random() * 0.5).toFixed(2) + 's');
+      bit.style.setProperty('--c', HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)]);
+      frag.appendChild(bit);
+    }
+    layer.appendChild(frag);
+  }
+
+  function showHearts() {
+    var layer = getHeartsLayer();
+    var rect = heartsBtn.getBoundingClientRect();
+    var x = rect.left + rect.width / 2;
+    var y = rect.top + rect.height / 2;
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    heartWave(layer, x, y, calm ? 16 : 64);
+    if (!calm) window.setTimeout(function () { heartWave(layer, x, y, 34); }, 260);
+
+    window.clearTimeout(heartsClear);
+    heartsClear = window.setTimeout(function () { layer.innerHTML = ''; }, 5600);
+
+    heartsBtn.hidden = true;
+    window.setTimeout(function () {
+      heartsReveal.hidden = false;
+      void heartsReveal.offsetWidth;
+      heartsReveal.classList.add('is-in');
+    }, calm ? 150 : 950);
+    window.setTimeout(function () { heartsLine.classList.add('is-in'); }, calm ? 260 : 1250);
+    window.setTimeout(function () {
+      heartsLine2.classList.add('is-in');
+      heartsAgain.hidden = false;
+    }, calm ? 400 : 2000);
+  }
+
+  if (heartsBtn) {
+    heartsBtn.addEventListener('click', showHearts);
+    heartsAgain.addEventListener('click', function () {
+      heartsReveal.classList.remove('is-in');
+      heartsLine.classList.remove('is-in');
+      heartsLine2.classList.remove('is-in');
+      heartsReveal.hidden = true;
+      heartsAgain.hidden = true;
+      heartsBtn.hidden = false;
+      void heartsBtn.offsetWidth;
+      showHearts();
+    });
+  }
 
   /* ================= song: one player, lives outside the panels ================= */
   var song = { player: null, ready: false, playing: false, open: false, wantPlay: false, failed: false };
