@@ -12594,17 +12594,214 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       return "";
     }
   }
-  function Song() {
-    return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "love-song-embed", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "love-song-player", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("iframe", {
-        src: "https://www.youtube-nocookie.com/embed/Pe7MPafp65U?rel=0&modestbranding=1",
-        title: "\u0645\u0643\u0627\u0646\u064A \u0627\u0644\u0635\u062D \u2014 \u062A\u0627\u0645\u0631 \u0639\u0627\u0634\u0648\u0631",
-        loading: "lazy",
-        allow: "accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
-        referrerPolicy: "strict-origin-when-cross-origin",
-        allowFullScreen: true
-      }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "love-song-caption", children: "\u0645\u0643\u0627\u0646\u064A \u0627\u0644\u0635\u062D \u2014 \u062A\u0627\u0645\u0631 \u0639\u0627\u0634\u0648\u0631" })
+  var SONG_VIDEO = "Pe7MPafp65U";
+  var SONG_NAME = "\u0645\u0643\u0627\u0646\u064A \u0627\u0644\u0635\u062D";
+  var SONG_ARTIST = "\u062A\u0627\u0645\u0631 \u0639\u0627\u0634\u0648\u0631";
+  var songState = { player: null, playing: false, open: false, ready: false, subs: new Set() };
+  function songNotify() {
+    songState.subs.forEach(function (fn) {
+      try { fn(); } catch (error) {}
+    });
+  }
+  function songSubscribe(fn) {
+    songState.subs.add(fn);
+    return function () { songState.subs.delete(fn); };
+  }
+  function songSetOpen(next) {
+    songState.open = next;
+    songNotify();
+  }
+  function songToggle() {
+    var player = songState.player;
+    if (!player || !songState.ready) {
+      songState.wantPlay = !songState.wantPlay;
+      songNotify();
+      return;
+    }
+    try {
+      if (songState.playing) {
+        songState.wantPlay = false;
+        player.pauseVideo();
+      } else {
+        songState.wantPlay = true;
+        player.playVideo();
+      }
+    } catch (error) {}
+  }
+  function useSongState() {
+    var pair = (0, import_react30.useState)(0);
+    var setTick = pair[1];
+    (0, import_react30.useEffect)(function () {
+      return songSubscribe(function () { setTick(function (n) { return n + 1; }); });
+    }, []);
+    return songState;
+  }
+  function loadYouTubeApi(cb) {
+    if (window.YT && window.YT.Player) { cb(); return; }
+    window.__loveSongQueue = window.__loveSongQueue || [];
+    window.__loveSongQueue.push(cb);
+    if (window.__loveSongLoading) return;
+    window.__loveSongLoading = true;
+    window.onYouTubeIframeAPIReady = function () {
+      var queue = window.__loveSongQueue || [];
+      window.__loveSongQueue = [];
+      queue.forEach(function (fn) { try { fn(); } catch (error) {} });
+    };
+    var tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    tag.async = true;
+    document.head.appendChild(tag);
+  }
+  function PlayGlyph() {
+    return (0, import_jsx_runtime27.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", children: (0, import_jsx_runtime27.jsx)("path", { d: "M8 5.14v13.72c0 .4.44.65.78.44l10.8-6.86a.52.52 0 0 0 0-.88L8.78 4.7A.52.52 0 0 0 8 5.14z", fill: "currentColor" }) });
+  }
+  function PauseGlyph() {
+    return (0, import_jsx_runtime27.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", children: (0, import_jsx_runtime27.jsx)("path", { d: "M7 4.5h3.4c.3 0 .6.3.6.6v13.8c0 .3-.3.6-.6.6H7a.6.6 0 0 1-.6-.6V5.1c0-.3.3-.6.6-.6zm6.6 0H17c.3 0 .6.3.6.6v13.8c0 .3-.3.6-.6.6h-3.4a.6.6 0 0 1-.6-.6V5.1c0-.3.3-.6.6-.6z", fill: "currentColor" }) });
+  }
+  function ChevronGlyph({ up }) {
+    return (0, import_jsx_runtime27.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", children: (0, import_jsx_runtime27.jsx)("path", { d: up ? "M6 14.5l6-6 6 6" : "M6 9.5l6 6 6-6", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }) });
+  }
+  function SongDock({ stage }) {
+    var state = useSongState();
+    var holder = (0, import_react30.useRef)(null);
+    var statusPair = (0, import_react30.useState)("loading");
+    var status = statusPair[0];
+    var setStatus = statusPair[1];
+    var progressPair = (0, import_react30.useState)(0);
+    var progress = progressPair[0];
+    var setProgress = progressPair[1];
+    (0, import_react30.useEffect)(function () {
+      var dead = false;
+      loadYouTubeApi(function () {
+        if (dead || songState.player || !holder.current) return;
+        var inner = document.createElement("div");
+        holder.current.appendChild(inner);
+        songState.player = new window.YT.Player(inner, {
+          videoId: SONG_VIDEO,
+          playerVars: {
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            controls: 0,
+            disablekb: 1,
+            iv_load_policy: 3,
+            fs: 0,
+            origin: window.location.origin
+          },
+          events: {
+            onReady: function () {
+              songState.ready = true;
+              setStatus("ready");
+              songNotify();
+              if (songState.wantPlay) {
+                try { songState.player.playVideo(); } catch (error) {}
+              }
+            },
+            onStateChange: function (event) {
+              var data = event.data;
+              songState.playing = data === 1;
+              if (data === 1) songState.wantPlay = true;
+              if (data === 2) songState.wantPlay = false;
+              if (data === 0) {
+                try { songState.player.seekTo(0, true); } catch (error) {}
+              }
+              songNotify();
+            }
+          }
+        });
+      });
+      var timer = window.setTimeout(function () {
+        if (!songState.player) setStatus("fallback");
+      }, 9000);
+      return function () {
+        dead = true;
+        window.clearTimeout(timer);
+      };
+    }, []);
+    (0, import_react30.useEffect)(function () {
+      if (!state.playing) {
+        setProgress(0);
+        return;
+      }
+      var id = window.setInterval(function () {
+        var player = songState.player;
+        if (!player) return;
+        try {
+          var total = player.getDuration() || 0;
+          var at = player.getCurrentTime() || 0;
+          setProgress(total > 0 ? Math.min(100, at / total * 100) : 0);
+        } catch (error) {}
+      }, 900);
+      return function () { window.clearInterval(id); };
+    }, [state.playing]);
+    var media = status === "fallback" ? (0, import_jsx_runtime27.jsx)("iframe", {
+      className: "love-dock-frame",
+      src: "https://www.youtube-nocookie.com/embed/" + SONG_VIDEO + "?rel=0&modestbranding=1",
+      title: SONG_NAME + " \u2014 " + SONG_ARTIST,
+      allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+      allowFullScreen: true
+    }) : (0, import_jsx_runtime27.jsx)("div", { className: "love-dock-mount", ref: holder });
+    return (0, import_jsx_runtime27.jsx)("div", {
+      id: "love-dock",
+      className: state.open ? "is-open" : "",
+      "data-stage": stage,
+      "data-ready": state.ready ? "1" : "0",
+      children: (0, import_jsx_runtime27.jsxs)("div", { className: "love-dock-bar", children: [
+        (0, import_jsx_runtime27.jsxs)("div", { className: "love-dock-video", children: [
+          media,
+          (0, import_jsx_runtime27.jsx)("button", {
+            type: "button",
+            className: "love-dock-hit",
+            onClick: function () { songSetOpen(true); },
+            "aria-label": "\u0643\u0628\u0651\u0631 \u0645\u0634\u063A\u0644 \u0627\u0644\u0623\u063A\u0646\u064A\u0629"
+          })
+        ] }),
+        (0, import_jsx_runtime27.jsxs)("div", { className: "love-dock-main", children: [
+          (0, import_jsx_runtime27.jsxs)("div", { className: "love-dock-text", children: [
+            (0, import_jsx_runtime27.jsx)("p", { className: "love-dock-title", children: SONG_NAME }),
+            (0, import_jsx_runtime27.jsx)("p", { className: "love-dock-sub", children: SONG_ARTIST }),
+            (0, import_jsx_runtime27.jsx)("div", { className: "love-dock-track", "aria-hidden": "true", children: (0, import_jsx_runtime27.jsx)("span", { style: { width: progress + "%" } }) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("div", { className: "love-dock-actions", children: [
+            (0, import_jsx_runtime27.jsx)("button", {
+              type: "button",
+              className: "love-dock-play",
+              onClick: songToggle,
+              "aria-label": state.playing ? "\u0648\u0642\u0651\u0641 \u0627\u0644\u0623\u063A\u0646\u064A\u0629" : "\u0634\u063A\u0651\u0644 \u0627\u0644\u0623\u063A\u0646\u064A\u0629",
+              children: state.playing ? (0, import_jsx_runtime27.jsx)(PauseGlyph, {}) : (0, import_jsx_runtime27.jsx)(PlayGlyph, {})
+            }),
+            (0, import_jsx_runtime27.jsx)("button", {
+              type: "button",
+              className: "love-dock-toggle",
+              onClick: function () { songSetOpen(!songState.open); },
+              "aria-label": state.open ? "\u0635\u063A\u0651\u0631 \u0627\u0644\u0645\u0634\u063A\u0644" : "\u0643\u0628\u0651\u0631 \u0627\u0644\u0645\u0634\u063A\u0644",
+              children: (0, import_jsx_runtime27.jsx)(ChevronGlyph, { up: state.open })
+            })
+          ] })
+        ] })
+      ] })
+    });
+  }
+  function SongCard() {
+    var state = useSongState();
+    return (0, import_jsx_runtime27.jsxs)("div", { className: "love-song-card", children: [
+      (0, import_jsx_runtime27.jsx)("button", {
+        type: "button",
+        className: "love-song-btn",
+        onClick: songToggle,
+        "aria-label": state.playing ? "\u0648\u0642\u0651\u0641 \u0627\u0644\u0623\u063A\u0646\u064A\u0629" : "\u0634\u063A\u0651\u0644 \u0627\u0644\u0623\u063A\u0646\u064A\u0629",
+        children: state.playing ? (0, import_jsx_runtime27.jsx)(PauseGlyph, {}) : (0, import_jsx_runtime27.jsx)(PlayGlyph, {})
+      }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "love-song-text", children: [
+        (0, import_jsx_runtime27.jsx)("p", { className: "love-song-title", children: SONG_NAME }),
+        (0, import_jsx_runtime27.jsxs)("p", { className: "love-song-sub", children: [SONG_ARTIST, " \u00B7 \u0634\u063A\u0627\u0644\u0629 \u0645\u0639\u0627\u0643 \u0641\u064A \u0643\u0644 \u0627\u0644\u0635\u0641\u062D\u0627\u062A"] })
+      ] }),
+      (0, import_jsx_runtime27.jsx)("button", {
+        type: "button",
+        className: "love-song-open",
+        onClick: function () { songSetOpen(!songState.open); },
+        children: "\u0627\u0644\u0641\u064A\u062F\u064A\u0648"
+      })
     ] });
   }
   function Gallery() {
@@ -12820,7 +13017,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Heart, { className: "love-names-heart" }),
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { children: "\u0645\u0644\u0643 \u0633\u0639\u062F" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Song, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(SongCard, {}),
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Counter, {}),
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Vo, { label: "\u0643\u0644\u0627\u0645 \u0644\u064A\u0643\u064A", heading: "\u0645\u0646 \u0642\u0644\u0628\u064A", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("ul", { className: "love-notes", children: notes.map((note) => /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("li", { children: [
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Heart, { className: "love-note-heart" }),
@@ -12866,7 +13063,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           ] })
         ] })
       ] }) }, stage),
-      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Jo, { children: "\u0627\u0644\u0635\u0641\u062D\u0629 \u062F\u064A \u0628\u064A\u0646\u0627 \u0625\u062D\u0646\u0627 \u0627\u0644\u0627\u062A\u0646\u064A\u0646\u060C \u0648\u0627\u062A\u0639\u0645\u0644\u062A \u0645\u062E\u0635\u0648\u0635 \u0644\u064A\u0643\u064A." })
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Jo, { children: "\u0627\u0644\u0635\u0641\u062D\u0629 \u062F\u064A \u0628\u064A\u0646\u0627 \u0625\u062D\u0646\u0627 \u0627\u0644\u0627\u062A\u0646\u064A\u0646\u060C \u0648\u0627\u062A\u0639\u0645\u0644\u062A \u0645\u062E\u0635\u0648\u0635 \u0644\u064A\u0643\u064A." }),
+      stage !== "gate" && /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(SongDock, { stage })
     ] });
   }
 
