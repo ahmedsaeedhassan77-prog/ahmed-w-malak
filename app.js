@@ -386,8 +386,8 @@
 
   /* ================= promises + fingerprints ================= */
   var PROMISE_WHO = [
-    { key: 'ahmed', name: 'أحمد', title: 'وعد أحمد', initial: 'أ' },
-    { key: 'malak', name: 'ملك', title: 'وعد ملك', initial: 'م' }
+    { key: 'ahmed', name: 'أحمد', title: 'وعد أحمد', initial: 'أ', photo: 'ahmed.jpg' },
+    { key: 'malak', name: 'ملك', title: 'وعد ملك', initial: 'م', photo: 'malak.jpg' }
   ];
   var PROMISE_MAX = 400;
   var HOLD_MS = 950;
@@ -456,7 +456,9 @@
     card.setAttribute('data-who', who.key);
     card.innerHTML =
       '<div class="promise-head">' +
-        '<span class="avatar" aria-hidden="true">' + who.initial + '</span>' +
+        (who.photo
+          ? '<img class="avatar avatar-photo" src="' + who.photo + '" alt="" width="36" height="36">'
+          : '<span class="avatar" aria-hidden="true">' + who.initial + '</span>') +
         '<div><b>' + who.title + '</b><small data-role="state">لسه فاضي</small></div>' +
         '<button class="promise-edit" type="button" data-role="edit">اكتب</button>' +
       '</div>' +

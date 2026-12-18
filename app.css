@@ -664,6 +664,15 @@ h2.section {
 .promise-head b { font-size: 15px; font-weight: 700; }
 .promise-head small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--dim); }
 .promise-head .avatar { width: 36px; height: 36px; border-radius: 12px; font-size: 15px; }
+.promise-head .avatar-photo {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: var(--glass-2);
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .9);
+}
 .promise-edit {
   margin-inline-start: auto;
   border: 1px solid var(--line);
