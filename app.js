@@ -737,6 +737,46 @@
     });
   }
 
+  /* ================= door: a heart, a burst, then the gate ================= */
+  var door = $('screen-door');
+  var doorHeart = $('door-heart');
+  var doorOpened = false;
+
+  function openDoor() {
+    if (!door || doorOpened) return;
+    doorOpened = true;
+
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var layer = getHeartsLayer();
+    var rect = doorHeart.getBoundingClientRect();
+    var x = rect.left + rect.width / 2;
+    var y = rect.top + rect.height / 2;
+
+    heartWave(layer, x, y, calm ? 14 : 62);
+    if (!calm) {
+      window.setTimeout(function () { heartWave(layer, x, y, 44); }, 250);
+      window.setTimeout(function () { heartWave(layer, x, y, 26); }, 560);
+    }
+
+    window.clearTimeout(heartsClear);
+    heartsClear = window.setTimeout(function () { layer.innerHTML = ''; }, 5400);
+
+    document.body.classList.remove('door-locked');
+
+    /* the hearts lead, then the two leaves swing apart */
+    window.setTimeout(function () { door.classList.add('is-open'); }, calm ? 0 : 180);
+    window.setTimeout(function () { door.classList.add('is-gone'); }, calm ? 420 : 1330);
+    window.setTimeout(function () {
+      door.hidden = true;
+      door.classList.remove('is-open', 'is-gone');
+    }, calm ? 620 : 1960);
+  }
+
+  if (door && doorHeart) {
+    document.body.classList.add('door-locked');
+    doorHeart.addEventListener('click', openDoor);
+  }
+
   /* ================= gift: a box, a burst, and his voice ================= */
   var giftBtn = $('gift-btn');
   var giftReveal = $('gift-reveal');
