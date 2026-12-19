@@ -15,8 +15,366 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="app.css">
+<style id="promo-style">
+/* ===== promo: intro on entry ===== */
+.promo{
+  position:fixed; inset:0; z-index:200;
+  display:grid; place-items:center;
+  overflow:hidden;
+  background:
+    radial-gradient(120% 80% at 50% 16%, #2c1023 0%, rgba(10,6,12,0) 62%),
+    radial-gradient(90% 60% at 50% 112%, #1d0b1a 0%, rgba(8,6,11,0) 60%),
+    var(--ink);
+  transition:opacity .9s ease, visibility .9s ease;
+}
+.promo.is-out{ opacity:0; visibility:hidden; pointer-events:none; }
+.promo[hidden]{ display:none; }
+
+.promo-hearts{ position:absolute; inset:0; pointer-events:none; }
+.promo-hearts i{
+  position:absolute; bottom:-12vh; display:block; height:auto; aspect-ratio:1;
+  opacity:0; will-change:transform,opacity;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation-name:promoRise; animation-timing-function:linear; animation-iteration-count:infinite;
+}
+.promo-hearts i:nth-child(1){ left:6%;  width:17px; --dx:14px;  background:#ff5d8f; --o:.6; animation-duration:11s;   animation-delay:1.2s; }
+.promo-hearts i:nth-child(2){ left:18%; width:11px; --dx:-18px; background:#ff8fb1; --o:.42; animation-duration:13.5s; animation-delay:2.4s; }
+.promo-hearts i:nth-child(3){ left:29%; width:20px; --dx:22px;  background:#ff5d8f; --o:.62; animation-duration:10.6s; animation-delay:1.8s; }
+.promo-hearts i:nth-child(4){ left:42%; width:13px; --dx:-10px; background:#a86cf0; --o:.4;  animation-duration:14.5s; animation-delay:3.4s; }
+.promo-hearts i:nth-child(5){ left:57%; width:24px; --dx:16px;  background:#ff5d8f; --o:.5;  animation-duration:12.2s; animation-delay:2.1s; }
+.promo-hearts i:nth-child(6){ left:68%; width:12px; --dx:-22px; background:#ffc27a; --o:.36; animation-duration:15s;   animation-delay:4.2s; }
+.promo-hearts i:nth-child(7){ left:79%; width:18px; --dx:12px;  background:#ff8fb1; --o:.55; animation-duration:11.4s; animation-delay:1.5s; }
+.promo-hearts i:nth-child(8){ left:91%; width:10px; --dx:-8px;  background:#ff5d8f; --o:.4;  animation-duration:13.8s; animation-delay:3.9s; }
+.promo-hearts i:nth-child(9){ left:12%; width:15px; --dx:20px;  background:#a86cf0; --o:.45; animation-duration:12.6s; animation-delay:5.2s; }
+.promo-hearts i:nth-child(10){ left:63%; width:14px; --dx:-16px; background:#ff5d8f; --o:.5;  animation-duration:10.9s; animation-delay:2.8s; }
+@keyframes promoRise{
+  0%{ opacity:0; transform:translate3d(0,0,0) scale(.55); }
+  14%{ opacity:var(--o,.6); }
+  82%{ opacity:var(--o,.6); }
+  100%{ opacity:0; transform:translate3d(var(--dx,0px),-124vh,0) scale(1.05); }
+}
+
+.promo-stage{
+  position:relative; z-index:2;
+  display:flex; flex-direction:column; align-items:center;
+  gap:clamp(4px,1.4vh,12px);
+  padding:26px 18px;
+  text-align:center;
+}
+.promo-words{
+  display:flex; flex-direction:column; align-items:center;
+  gap:clamp(4px,1.2vh,10px);
+}
+
+/* ---- the animated illustration ---- */
+.promo-art{
+  display:block; width:min(100vw,560px); max-height:46vh; height:auto; overflow:hidden;
+  margin-bottom:clamp(2px,1vh,8px);
+}
+.promo-art .il-glow{
+  animation:ilGlow 1.6s ease-out .1s backwards, ilBreathe 6s ease-in-out 1.8s infinite;
+}
+@keyframes ilGlow{ from{ opacity:0; } }
+@keyframes ilBreathe{ 0%,100%{ opacity:1; } 50%{ opacity:.82; } }
+
+.promo-art .il-stars circle{ opacity:.15; animation:ilTwinkle 3.4s ease-in-out infinite; }
+.promo-art .il-stars circle:nth-child(2n){ animation-duration:4.3s; animation-delay:.7s; }
+.promo-art .il-stars circle:nth-child(3n){ animation-duration:2.8s; animation-delay:1.3s; }
+.promo-art .il-stars circle:nth-child(4n){ animation-duration:5.1s; animation-delay:.4s; }
+@keyframes ilTwinkle{ 0%,100%{ opacity:.15; } 50%{ opacity:.95; } }
+
+.promo-art .il-moon{ animation:ilMoon 1.5s ease-out .3s backwards; }
+@keyframes ilMoon{ from{ opacity:0; } }
+
+.promo-art .il-hill{ animation:ilHill 1.3s ease-out .5s backwards; }
+@keyframes ilHill{ from{ opacity:0; } }
+
+.promo-art .il-girl,
+.promo-art .il-boy{ animation:ilUp 1.2s ease-out .85s backwards, ilSway 6s ease-in-out 2.4s infinite; }
+.promo-art .il-boy{ animation-delay:1s, 2.4s; }
+@keyframes ilUp{ from{ opacity:0; } }
+@keyframes ilSway{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-1.4px); } }
+
+.promo-art .il-heart{
+  transform-box:fill-box; transform-origin:50% 50%;
+  animation:ilHeartPop .7s ease-out 1.9s backwards, ilHeartBeat 2s ease-in-out 2.6s infinite;
+  filter:drop-shadow(0 0 10px rgba(255,93,143,.75));
+}
+@keyframes ilHeartPop{ from{ opacity:0; } }
+@keyframes ilHeartBeat{
+  0%,100%{ transform:scale(1); }
+  12%{ transform:scale(1.18); }
+  26%{ transform:scale(.99); }
+  40%{ transform:scale(1.1); }
+  62%{ transform:scale(1); }
+}
+
+.promo-art .rise{ opacity:0; animation:ilRise 4.4s linear infinite; }
+.promo-art .r1{ animation-delay:2.4s; --rdx:8px; }
+.promo-art .r2{ animation-delay:3.1s; --rdx:-10px; }
+.promo-art .r3{ animation-delay:3.8s; --rdx:12px; }
+.promo-art .r4{ animation-delay:4.6s; --rdx:-7px; }
+.promo-art .r5{ animation-delay:5.4s; --rdx:9px; }
+.promo-art .r6{ animation-delay:6.2s; --rdx:-11px; }
+@keyframes ilRise{
+  0%{ opacity:0; transform:translate3d(0,0,0) scale(.55); }
+  16%{ opacity:.95; }
+  72%{ opacity:.8; }
+  100%{ opacity:0; transform:translate3d(var(--rdx,6px),-80px,0) scale(1.05); }
+}
+
+/* ---- words ---- */
+.promo-names{ display:flex; align-items:center; justify-content:center; gap:clamp(9px,2.8vw,18px); }
+.promo-name{
+  font-size:clamp(27px,7.6vw,46px);
+  font-weight:700; line-height:1.15; letter-spacing:-.4px;
+  color:var(--text);
+  animation:promoName 1s cubic-bezier(.2,.72,.2,1) 2.5s backwards;
+}
+.promo-name:first-child{ animation-delay:2.5s; }
+.promo-name:last-child{ animation-delay:2.66s; }
+.promo-name.is-grad{
+  background:linear-gradient(120deg,#ffb9cd 0%,#ff5d8f 46%,#a86cf0 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+@keyframes promoName{ from{ opacity:0; transform:translateY(16px) scale(.95); } }
+
+.promo-heart-mark{
+  display:block; width:clamp(20px,5.4vw,30px); aspect-ratio:1;
+  animation:promoPop .8s cubic-bezier(.2,1.5,.4,1) 2.8s backwards;
+  filter:drop-shadow(0 0 12px rgba(255,93,143,.5));
+}
+.promo-heart-mark svg{ display:block; width:100%; height:100%; transform-origin:50% 55%; animation:promoBeat 1.8s ease-in-out 3.5s infinite; }
+@keyframes promoPop{ from{ opacity:0; transform:scale(.3); } }
+@keyframes promoBeat{
+  0%,100%{ transform:scale(1); }
+  14%{ transform:scale(1.16); }
+  28%{ transform:scale(.99); }
+  42%{ transform:scale(1.08); }
+  60%{ transform:scale(1); }
+}
+
+.promo-line{
+  margin:0; max-width:24ch;
+  font-size:clamp(14px,4vw,18px); line-height:1.75;
+  color:var(--text);
+  animation:promoUp 1s cubic-bezier(.2,.72,.2,1) 3.7s backwards;
+}
+.promo-since{
+  margin:0; font-size:12px; letter-spacing:.06em;
+  color:var(--muted);
+  animation:promoUp 1s ease 4.4s backwards;
+}
+@keyframes promoUp{ from{ opacity:0; transform:translateY(12px); } }
+
+.promo-skip{
+  position:absolute; z-index:3;
+  top:calc(14px + env(safe-area-inset-top, 0px));
+  inset-inline-end:14px;
+  padding:8px 15px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  color:var(--muted);
+  font:inherit; font-size:13px; line-height:1.2;
+  cursor:pointer;
+  transition:color .2s ease, border-color .2s ease, background .2s ease;
+}
+.promo-skip:hover, .promo-skip:focus-visible{ color:var(--text); border-color:rgba(255,93,143,.55); background:rgba(255,93,143,.14); outline:none; }
+
+@media (min-width:820px){
+  .promo-stage{ flex-direction:row; align-items:center; justify-content:center; gap:clamp(28px,4vw,72px); padding:40px; }
+  .promo-art{ width:min(58vw,720px); max-height:78vh; }
+  .promo-words{ align-items:flex-start; text-align:right; gap:12px; }
+  .promo-names{ justify-content:flex-start; }
+  .promo-line{ max-width:26ch; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .promo-hearts i,
+  .promo-art .il-glow, .promo-art .il-stars circle, .promo-art .il-moon, .promo-art .il-hill,
+  .promo-art .il-girl, .promo-art .il-boy, .promo-art .il-heart, .promo-art .rise,
+  .promo-name, .promo-heart-mark, .promo-heart-mark svg, .promo-line, .promo-since{
+    animation:none !important; opacity:1 !important; transform:none !important;
+  }
+  .promo-art .rise{ opacity:0 !important; }
+  .promo-art .il-stars circle{ opacity:.7 !important; }
+}
+</style>
+
 </head>
 <body>
+
+<!-- ============ promo: intro on entry ============ -->
+<div class="promo" id="promo" role="dialog" aria-label="مقدمة">
+  <div class="promo-hearts" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <button class="promo-skip" id="promo-skip" type="button">تخطي</button>
+
+  <div class="promo-stage">
+    <svg class="promo-art" viewBox="0 0 320 260" role="img" aria-label="رسمة متحركة: أحمد وملك واقفين إيد في إيد تحت القمر والقلوب طالعة">
+      <defs>
+        <radialGradient id="paGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#ffa070" stop-opacity=".55"/>
+          <stop offset="45%" stop-color="#ff5d8f" stop-opacity=".2"/>
+          <stop offset="100%" stop-color="#ff5d8f" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="paMoon" cx="42%" cy="40%" r="58%">
+          <stop offset="0" stop-color="#fffdf7"/>
+          <stop offset="55%" stop-color="#ffe6c0"/>
+          <stop offset="88%" stop-color="#ffc98f" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#ffc98f" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="paMoonHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#ffd9a8" stop-opacity=".5"/>
+          <stop offset="50%" stop-color="#ffb98a" stop-opacity=".16"/>
+          <stop offset="100%" stop-color="#ffb98a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="paHill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#241531"/>
+          <stop offset=".16" stop-color="#170d20"/>
+          <stop offset=".62" stop-color="#0b0612"/>
+          <stop offset="1" stop-color="#08060b" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="paFadeX" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".14" stop-color="#fff" stop-opacity="1"/>
+          <stop offset=".86" stop-color="#fff" stop-opacity="1"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="paHillMask">
+          <rect x="-12" y="196" width="344" height="64" fill="url(#paFadeX)"/>
+        </mask>
+        <linearGradient id="paMist" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff8f7a" stop-opacity="0"/>
+          <stop offset="65%" stop-color="#ff8f7a" stop-opacity=".16"/>
+          <stop offset="100%" stop-color="#ff8f7a" stop-opacity="0"/>
+        </linearGradient>
+        <path id="paHeart" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </defs>
+
+      <rect class="il-glow" x="0" y="150" width="320" height="110" fill="url(#paGlow)"/>
+
+      <g class="il-stars" fill="#fff0e2">
+        <circle cx="28" cy="44" r="1.7"/>
+        <circle cx="56" cy="24" r="1.2"/>
+        <circle cx="90" cy="58" r="1"/>
+        <circle cx="120" cy="30" r="1.5"/>
+        <circle cx="152" cy="14" r="1.1"/>
+        <circle cx="210" cy="26" r="1.3"/>
+        <circle cx="250" cy="70" r="1"/>
+        <circle cx="288" cy="112" r="1.2"/>
+        <circle cx="302" cy="34" r="1.5"/>
+        <circle cx="68" cy="98" r="1"/>
+        <circle cx="14" cy="126" r="1.2"/>
+        <circle cx="268" cy="162" r="1"/>
+        <circle cx="44" cy="74" r="1.1"/>
+        <circle cx="236" cy="18" r="1"/>
+        <circle cx="176" cy="196" r=".9"/>
+      </g>
+
+      <g class="il-moon">
+        <circle cx="158" cy="116" r="96" fill="url(#paMoonHalo)"/>
+        <circle cx="158" cy="116" r="41" fill="url(#paMoon)"/>
+      </g>
+
+      <path class="il-hill" d="M-12,260 L-12,222 C40,210 96,220 160,218 C224,216 280,208 332,220 L332,260 Z" fill="url(#paHill)" mask="url(#paHillMask)"/>
+
+      <g class="il-grass" stroke="#1a1024" stroke-width="1.6" stroke-linecap="round" fill="none">
+        <path d="M60,220 q1,-7 3,-10 M64,220 q2,-5 5,-7"/>
+        <path d="M96,222 q1,-6 3,-9 M100,222 q2,-4 4,-6"/>
+        <path d="M232,220 q1,-7 3,-10 M236,220 q2,-5 5,-7"/>
+        <path d="M262,222 q1,-6 3,-9 M266,222 q2,-4 4,-6"/>
+      </g>
+
+      <g class="il-couple" fill="#080410">
+        <!-- her -->
+        <g transform="rotate(5 136 218)">
+          <g class="il-girl">
+            <path d="M130,131 C127,138 126,150 127,166 C124,188 120,208 119,218 L153,218 C152,208 148,188 145,166 C146,150 145,138 142,131 Z"/>
+            <path d="M133,126 h6 v14 h-6 z"/>
+            <circle cx="136" cy="110" r="11"/>
+            <path d="M125,110 C125,97 129,92 136,92 C143,92 147,97 147,110 C147,120 145,127 142,131 L130,131 C127,127 125,120 125,110 Z"/>
+            <path d="M143,146 C148,151 153,156 156,160" stroke="#080410" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <path d="M128,150 C124,156 123,162 124,168" stroke="#080410" stroke-width="5" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+        <!-- him -->
+        <g transform="rotate(-5 180 218)">
+          <g class="il-boy">
+            <path d="M170,160 L167,218 L175,218 L176,160 Z"/>
+            <path d="M177,160 L178,218 L186,218 L184,160 Z"/>
+            <path d="M172,124 L188,124 C190,134 191,148 191,160 C191,166 190,169 190,172 L170,172 C170,169 169,166 169,160 C169,148 170,134 172,124 Z"/>
+            <path d="M167,146 C166,130 172,122 180,122 C188,122 194,130 193,146 Z"/>
+            <path d="M177,110 h6 v20 h-6 z"/>
+            <circle cx="180" cy="104" r="11.5"/>
+            <path d="M167,104 a13,13 0 0 1 26,0 Z"/>
+            <path d="M170,134 C165,144 160,152 157,160" stroke="#080410" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <path d="M191,134 C194,144 195,150 194,158" stroke="#080410" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(157,106)">
+        <g class="il-heart">
+          <use href="#paHeart" transform="translate(-12,-12) scale(.8)" fill="#ff5d8f"/>
+        </g>
+      </g>
+
+      <g fill="#ff7fa8">
+        <g transform="translate(142,212)"><g class="rise r1"><use href="#paHeart" transform="translate(-12,-12) scale(.4)"/></g></g>
+        <g transform="translate(178,214)"><g class="rise r2"><use href="#paHeart" transform="translate(-12,-12) scale(.32)"/></g></g>
+        <g transform="translate(156,210)"><g class="rise r3"><use href="#paHeart" transform="translate(-12,-12) scale(.46)"/></g></g>
+        <g transform="translate(128,216)"><g class="rise r4"><use href="#paHeart" transform="translate(-12,-12) scale(.3)"/></g></g>
+        <g transform="translate(192,212)"><g class="rise r5"><use href="#paHeart" transform="translate(-12,-12) scale(.36)"/></g></g>
+        <g transform="translate(164,218)"><g class="rise r6"><use href="#paHeart" transform="translate(-12,-12) scale(.28)"/></g></g>
+      </g>
+    </svg>
+
+    <div class="promo-words">
+    <div class="promo-names">
+      <span class="promo-name">أحمد</span>
+      <span class="promo-heart-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="promoHeartG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3c8"/><stop offset=".5" stop-color="#ff4d6d"/><stop offset="1" stop-color="#a86cf0"/></linearGradient></defs><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="url(#promoHeartG)"/></svg></span>
+      <span class="promo-name is-grad">ملك</span>
+    </div>
+
+    <p class="promo-line">بحبك، وكل حاجة هنا عملتها عشانك</p>
+    <p class="promo-since">من يوم 24 مارس 2026</p>
+    </div>
+  </div>
+</div>
+<script id="promo-script">
+(function () {
+  var promo = document.getElementById('promo');
+  if (!promo) return;
+  var KEY = 'awm-promo-1';
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var seen = false;
+  try { seen = window.sessionStorage.getItem(KEY) === '1'; } catch (error) { seen = false; }
+  if (seen) { promo.parentNode.removeChild(promo); return; }
+  try { window.sessionStorage.setItem(KEY, '1'); } catch (error) { /* private mode */ }
+
+  var closed = false;
+  function onKey(event) { if (event.key === 'Escape' || event.key === 'Esc') close(); }
+  function close() {
+    if (closed) return;
+    closed = true;
+    promo.classList.add('is-out');
+    document.removeEventListener('keydown', onKey);
+    window.setTimeout(function () {
+      if (promo.parentNode) promo.parentNode.removeChild(promo);
+    }, 950);
+  }
+  document.addEventListener('keydown', onKey);
+  var skip = document.getElementById('promo-skip');
+  if (skip) skip.addEventListener('click', close);
+  window.setTimeout(close, calm ? 4000 : 9200);
+})();
+</script>
+
 
 <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
